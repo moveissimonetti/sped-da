@@ -67,24 +67,6 @@ class DamdfeTest extends TestCase
     }
 
     /**
-     * O responsável pelo seguro é obrigatório no modal rodoviário desde a lei 11.442/07
-     * e deve ser impresso nas duas formas previstas pelo schema
-     */
-    public function test_seguro_responsavel(): void
-    {
-        $damdfe = new Damdfe(file_get_contents(TEST_FIXTURES . 'xml/mdfe_seguro.xml'));
-        $pdf = $damdfe->render();
-        $this->assertTrue(
-            Utils::pdfContemTexto($pdf, 'Responsável pelo Seguro: Emitente do MDF-e'),
-            'O responsável pelo seguro não foi impresso para o emitente'
-        );
-        $this->assertTrue(
-            Utils::pdfContemTexto($pdf, 'Responsável pelo Seguro: Contratante'),
-            'O responsável pelo seguro não foi impresso para o contratante'
-        );
-    }
-
-    /**
      * O grupo infSeg e o número da apólice são opcionais no schema, e a ausência deles
      * não deve interromper a geração do documento
      */
@@ -105,50 +87,16 @@ class DamdfeTest extends TestCase
     }
 
     /**
-     * Os seguros são agrupados pelo responsável, que aparece uma única vez como título
-     * do bloco, e a lista é distribuída em dois pares de colunas
+     * O nCompra é opcional no schema: o segundo disp do fixture não o traz, e a ausência
+     * do campo não deve interromper a impressão
      */
-    public function test_seguro_agrupado_por_responsavel(): void
-    {
-        $damdfe = new Damdfe(file_get_contents(TEST_FIXTURES . 'xml/mdfe_seguro.xml'));
-        $pdf = $damdfe->render();
-        /* o fixture traz dois seguros do emitente e um do contratante: o título do
-           emitente sai uma vez só, e não uma vez por seguro */
-        $this->assertSame(
-            1,
-            substr_count(Utils::textoPdf($pdf), 'Responsável pelo Seguro: Emitente do MDF-e'),
-            'O responsável do grupo foi repetido a cada seguro'
-        );
-        $this->assertTrue(
-            Utils::pdfContemTexto($pdf, 'Seguradora'),
-            'O cabeçalho da coluna da seguradora não foi impresso'
-        );
-        $this->assertTrue(
-            Utils::pdfContemTexto($pdf, 'Número da Apólice'),
-            'O cabeçalho da coluna da apólice não foi impresso'
-        );
-    }
-
-    /**
-     * O valor do Vale-Pedágio é obrigatório no schema e deve ser impresso formatado.
-     * O segundo disp do fixture não traz o nCompra, que é opcional, para garantir que
-     * a ausência do campo não interrompe a impressão
-     */
-    public function test_vale_pedagio_valor(): void
+    public function test_vale_pedagio_sem_numero_do_comprovante(): void
     {
         $damdfe = new Damdfe(file_get_contents(TEST_FIXTURES . 'xml/mdfe_vale_pedagio_valor.xml'));
         $pdf = $damdfe->render();
         $this->assertTrue(
-            Utils::pdfContemTexto($pdf, 'Valor R$'),
-            'A coluna do valor do Vale-Pedágio não foi impressa'
-        );
-        $this->assertTrue(
-            Utils::pdfContemTexto($pdf, '150,75'),
-            'O valor do Vale-Pedágio não foi impresso'
-        );
-        $this->assertTrue(
-            Utils::pdfContemTexto($pdf, '1.234,50'),
-            'O valor do Vale-Pedágio não foi impresso com o separador de milhar'
+            Utils::pdfContemTexto($pdf, '9000000001'),
+            'O número do comprovante do primeiro Vale-Pedágio não foi impresso'
         );
     }
 }

@@ -357,6 +357,12 @@ class Danfe extends DaCommon
     protected $obsshow = true;
 
     protected $title = '';
+    /**
+     * Pdf de um lote (DanfeLote) onde a montagem final acrescenta as folhas; null usa um Pdf próprio.
+     *
+     * @var Pdf|null
+     */
+    protected $pdfDestino;
 
     protected bool $usarLinhaTracejadaSeparacaoItens = true;
 
@@ -372,6 +378,25 @@ class Danfe extends DaCommon
     public function __construct($xml)
     {
         $this->loadDoc($xml);
+    }
+
+    /**
+     * Acrescenta as folhas desta DANFE ao fim de $pdf, ou a um Pdf novo quando $pdf é null.
+     * Usado pelo DanfeLote para agrupar várias notas em um único PDF.
+     *
+     * @param Pdf|null $pdf
+     * @param string $logo
+     * @return Pdf
+     */
+    public function montaNoPdf(?Pdf $pdf = null, $logo = '')
+    {
+        $this->pdfDestino = $pdf;
+        try {
+            $this->monta($logo);
+        } finally {
+            $this->pdfDestino = null;
+        }
+        return $this->pdf;
     }
 
     public function epec($protocolo, $data)
@@ -547,12 +572,19 @@ class Danfe extends DaCommon
      */
     protected function monta($logo = '')
     {
+        // a medição desenha num Pdf próprio, para não deixar folhas descartadas no Pdf do lote
+        $pdfDestino = $this->pdfDestino;
+        $this->pdfDestino = null;
         $this->ajusteFolha1 = 0.0;
         $this->folgaFolha1 = null;
         $this->qtdeItensProc = 0;
         $this->montaFolhas($logo);
-        if ($this->folgaFolha1 !== null && abs($this->folgaFolha1) >= 0.1) {
+        $reajustar = $this->folgaFolha1 !== null && abs($this->folgaFolha1) >= 0.1;
+        if ($reajustar) {
             $this->ajusteFolha1 = $this->folgaFolha1;
+        }
+        if ($reajustar || $pdfDestino !== null) {
+            $this->pdfDestino = $pdfDestino;
             $this->qtdeItensProc = 0;
             $this->montaFolhas($logo);
         }
@@ -600,7 +632,7 @@ class Danfe extends DaCommon
             }
         }
         //instancia a classe pdf
-        $this->pdf = $this->novoPdf();
+        $this->pdf = $this->pdfDestino ?? $this->novoPdf();
         //margens do PDF, em milímetros. Obs.: a margem direita é sempre igual à
         //margem esquerda. A margem inferior *não* existe na FPDF, é definida aqui
         //apenas para controle se necessário ser maior do que a margem superior
@@ -635,7 +667,9 @@ class Danfe extends DaCommon
         $this->pdf->setFillColor(255, 255, 255);
         // inicia o documento
         $this->pdf->open();
-        $this->pdf->setTitle($this->title);
+        if ($this->pdfDestino === null) {
+            $this->pdf->setTitle($this->title);
+        }
         // adiciona a primeira página
         $this->pdf->addPage($this->orientacao, $this->papel);
         $this->pdf->setLineWidth(0.1);

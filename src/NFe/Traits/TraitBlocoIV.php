@@ -154,7 +154,8 @@ trait TraitBlocoIV
             '',
             false
         );
-        $texto = number_format((float) $valor, 2, ',', '.');
+        // com a reforma tributária o valor a pagar é o vNFTot, quando informado (manual DANFE NFC-e v6.1)
+        $texto = number_format((float) ($this->vNFTot ?? $valor), 2, ',', '.');
         $y4 = $this->pdf->textBox(
             $this->margem + $this->wPrint / 2,
             $y + $y1 + $y2 + $y3 + $y4,
