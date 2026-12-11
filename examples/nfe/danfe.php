@@ -4,6 +4,7 @@ ini_set('display_errors', 'On');
 require_once '../../bootstrap.php';
 
 use NFePHP\DA\NFe\Danfe;
+use NFePHP\DA\NFe\DanfeRtc;
 
 $xml = file_get_contents(__DIR__ . '/fixtures/mod55-nfe_4.xml');
 $logo = 'data://text/plain;base64,'. base64_encode(file_get_contents(realpath(__DIR__ . '/../images/tulipas.png')));
@@ -11,7 +12,7 @@ $logo = 'data://text/plain;base64,'. base64_encode(file_get_contents(realpath(__
 
 try {
 
-    $danfe = new Danfe($xml);
+    $danfe = new DanfeRtc($xml);
     $danfe->exibirTextoFatura = false;
     $danfe->exibirPIS = true;
     $danfe->exibirIcmsInterestadual = true;
