@@ -72,10 +72,6 @@ class DamdfeTest extends TestCase
      */
     public function test_seguro_sem_dados_opcionais(): void
     {
-        $this->markTestSkipped(
-            'Damdfe::bodyMDFe lê infSeg e nApol sem checar se existem (Damdfe.php:1032). '
-            . 'A tolerância aos campos ausentes foi removida pelo revert a19f0ae.'
-        );
         $damdfe = new Damdfe(file_get_contents(TEST_FIXTURES . 'xml/mdfe_seguro.xml'));
         $pdf = $damdfe->render();
         /* o fixture traz um terceiro seguro apenas com o responsável, e os dois primeiros
@@ -96,10 +92,6 @@ class DamdfeTest extends TestCase
      */
     public function test_vale_pedagio_sem_numero_do_comprovante(): void
     {
-        $this->markTestSkipped(
-            'Damdfe::bodyMDFe lê nCompra sem checar se existe (Damdfe.php:1015). '
-            . 'A tolerância ao campo ausente foi removida pelo revert a19f0ae.'
-        );
         $damdfe = new Damdfe(file_get_contents(TEST_FIXTURES . 'xml/mdfe_vale_pedagio_valor.xml'));
         $pdf = $damdfe->render();
         $this->assertTrue(
