@@ -1,5 +1,5 @@
 {
-    "name": "nfephp-org/sped-da",
+    "name": "moveissimonetti/sped-da",
     "type": "library",
     "description": "sped-da contêm as classes para criação dos documentos auxiliares referidos no projeto Sped.",
     "keywords": [
@@ -10,12 +10,15 @@
         "Dacte",
         "CCe"
     ],
-    "homepage": "https://github.com/nfephp-org/sped-da",
+    "homepage": "https://github.com/moveissimonetti/sped-da",
     "license": [
         "LGPL-3.0-or-later+",
         "GPL-3.0-or-later",
         "MIT"
     ],
+    "replace": {
+        "nfephp-org/sped-da": "self.version"
+    },
     "authors": [
         {
             "name": "Roberto L. Machado",
@@ -43,9 +46,6 @@
         "phpstan/phpstan": "^1.4",
         "sebastian/phpcpd": "^6.0",
         "smalot/pdfparser": "^2.12"
-    },
-    "suggest": {
-        "nfephp-org/posprint": "^0.1"
     },
     "autoload": {
         "psr-4": {

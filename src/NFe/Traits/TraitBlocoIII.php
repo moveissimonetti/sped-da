@@ -20,6 +20,7 @@ trait TraitBlocoIII
             $fsize = 5;
         }
         $aFont = ['font'=> $this->fontePadrao, 'size' => $fsize, 'style' => ''];
+        $aFontTributos = ['font'=> $this->fontePadrao, 'size' => $fsize - 1, 'style' => 'I'];
 
         $texto = "Código";
         $x = $this->margem;
@@ -128,6 +129,21 @@ trait TraitBlocoIII
                     '',
                     true
                 );
+                if ($it->tributos !== '') {
+                    $this->pdf->textBox(
+                        $x1,
+                        $y2 + $it->height - $it->hTributos,
+                        $this->wPrint - ($this->wPrint * $matrix[0]),
+                        $it->hTributos,
+                        $it->tributos,
+                        $aFontTributos,
+                        'T',
+                        'L',
+                        false,
+                        '',
+                        false
+                    );
+                }
                 $y2 += $it->height;
             }
         }
@@ -170,6 +186,14 @@ trait TraitBlocoIII
                     $n = $tempPDF->wordWrap($p, $descriptionWidth);
                 }
                 $h = ($hfont * $n)+0.5;
+                $tributos = $this->exibirTributosItem ? $this->tributosDoItem($item) : '';
+                $hTributos = 0;
+                if ($tributos !== '') {
+                    $tempPDF->setFont($this->fontePadrao, 'I', $fsize - 1);
+                    $larguraTributos = $this->larguraImpressao() * 0.88;
+                    $hTributos = ($hfont * $tempPDF->wordWrap($tributos, $larguraTributos)) + 0.5;
+                    $h += $hTributos;
+                }
                 $this->itens[] = [
                     "codigo" => $cProd,
                     "desc" => $xProd,
@@ -177,7 +201,9 @@ trait TraitBlocoIII
                     "un" => $uCom,
                     "vunit" => $vUnCom,
                     "valor" => $vProd,
-                    "height" => $h
+                    "height" => $h,
+                    "tributos" => $tributos,
+                    "hTributos" => $hTributos
                 ];
                 $htot += $h;
             }

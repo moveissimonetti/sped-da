@@ -37,6 +37,10 @@ class Danfce extends DaCommon
     protected $ide;
     protected $enderDest;
     protected $ICMSTot;
+    protected $IBSCBSTot;
+    protected $ISTot;
+    protected $vNFTot;
+    protected $exibirTributosItem = false;
     protected $tpImp;
     protected $imposto;
     protected $emit;
@@ -75,6 +79,7 @@ class Danfce extends DaCommon
     protected $bloco3H = 0.0; //itens
     protected $bloco4H = 16.0; //totais
     protected $bloco5H = 0.0; //formas de pagamento
+    protected $blocoTributosH = 0.0; //tributos meramente informativos (IBS, CBS e IS)
 
     protected $bloco6H = 10.0; //informação para consulta
     protected $bloco7H = 25.0; //informações do consumidor
@@ -92,6 +97,7 @@ class Danfce extends DaCommon
     use Traits\TraitBlocoVIII;
     use Traits\TraitBlocoIX;
     use Traits\TraitBlocoX;
+    use Traits\TraitTributosInformativos;
 
     /**
      * Construtor
@@ -158,6 +164,17 @@ class Danfce extends DaCommon
     public function setPrintResume($flag = false)
     {
         $this->flagResume = $flag;
+    }
+
+    /**
+     * Imprime, abaixo de cada item, os valores de CBS, IBS e IS do XML como "Meramente informativo".
+     * Facultativo pelo manual do DANFE NFC-e; não se aplica à impressão resumida.
+     *
+     * @param bool $flag
+     */
+    public function setExibirTributosItem($flag = true)
+    {
+        $this->exibirTributosItem = $flag;
     }
 
     /**
@@ -255,6 +272,7 @@ class Danfce extends DaCommon
         $y = $this->blocoIII($y); //informação dos itens
         $y = $this->blocoIV($y); //informação sobre os totais
         $y = $this->blocoV($y); //informação sobre pagamento
+        $y = $this->blocoTributos($y); //tributos meramente informativos
 
         $y = $this->blocoVI($y); //informações sobre consulta pela chave
         $y = $this->blocoVII($y); //informações sobre o consumidor e dados da NFCe
@@ -327,6 +345,7 @@ class Danfce extends DaCommon
             $y = $this->blocoIII($y); //informação dos itens
             $y = $this->blocoIV($y); //informação sobre os totais
             $y = $this->blocoV($y); //informação sobre pagamento
+            $y = $this->blocoTributos($y); //tributos meramente informativos
             $y = $this->blocoVI($y); //informações sobre consulta pela chave
             $y = $this->blocoVII($y); //informações sobre o consumidor e dados da NFCe
             $y = $this->blocoVIII($y); //QRCODE
@@ -361,6 +380,7 @@ class Danfce extends DaCommon
         $wprint = $this->paperwidth - (2 * $this->margem);
         $this->bloco3H = $this->calculateHeightItens($wprint * $this->descPercent);
         $this->bloco5H = $this->calculateHeightPag();
+        $this->blocoTributosH = $this->calculateHeightTributos();
         $this->bloco9H = $this->calculateHeighBlokIX();
 
         $length = $this->bloco1H //cabeçalho
@@ -368,6 +388,7 @@ class Danfce extends DaCommon
             + $this->bloco3H //itens
             + $this->bloco4H //totais
             + $this->bloco5H //formas de pagamento
+            + $this->blocoTributosH //tributos meramente informativos
             + $this->bloco6H //informação para consulta
             + $this->bloco7H //informações do consumidor
             + $this->bloco8H //qrcode
@@ -404,6 +425,10 @@ class Danfce extends DaCommon
         $this->enderDest = $this->dom->getElementsByTagName("enderDest")->item(0);
         $this->imposto = $this->dom->getElementsByTagName("imposto")->item(0);
         $this->ICMSTot = $this->dom->getElementsByTagName("ICMSTot")->item(0);
+        $this->IBSCBSTot = $this->dom->getElementsByTagName("IBSCBSTot")->item(0);
+        $this->ISTot = $this->dom->getElementsByTagName("ISTot")->item(0);
+        $vNFTot = $this->dom->getElementsByTagName("vNFTot")->item(0);
+        $this->vNFTot = !empty($vNFTot) && trim($vNFTot->nodeValue) !== '' ? $vNFTot->nodeValue : null;
         $this->tpImp = $this->ide->getElementsByTagName("tpImp")->item(0)->nodeValue;
         $this->infAdic = $this->dom->getElementsByTagName("infAdic")->item(0);
         $this->tpEmis = $this->dom->getValue($this->ide, "tpEmis");

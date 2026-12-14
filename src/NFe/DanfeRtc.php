@@ -728,7 +728,10 @@ class DanfeRtc extends Danfe
         foreach ($itens as $item) {
             if ($item[1] !== '') {
                 $textos[] = $item[0] . ' ' . $item[1];
+                continue;
             }
+
+            $textos[] = $item[0] . ' ' . 'R$ 0.00';
         }
         // Par que não cabe na coluna (ad rem, retenção, valores grandes) vai um por linha: o textBox
         // encolheria a fonte abaixo de 6 pt. A medida é a do texto na fonte do item, não a contagem de letras.
